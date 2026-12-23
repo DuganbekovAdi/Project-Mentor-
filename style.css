@@ -65,3 +65,19 @@
     transform: translateY(-16px) scale(1.03);
     transition: none !important;
 }
+
+/* Удобная навигация и фокус новых элементов */
+#expertsList, #consultations, #showcase, #about-platform, #faq-section {
+    scroll-margin-top: 110px;
+}
+#expertSearch:focus, #expertCategory:focus, #expertSort:focus,
+#consultationDate:focus, #consultationTime:focus {
+    outline: 2px solid #F59E0B;
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .char-card-anim, .side-card-anim, .bg-layer-anim {
+        transition: none;
+    }
+    html { scroll-behavior: auto !important; }
+}

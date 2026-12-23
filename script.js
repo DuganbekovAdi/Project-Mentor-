@@ -19,10 +19,115 @@ const allSpecialists = [
 let currentProfIndex = 0;
 let isTransitioning = false;
 let currentModalSpecId = null;
-let favoriteSpecIds = [];
+let favoriteSpecIds = readStorage('mentorFavorites', []).filter(id => allSpecialists.some(s => s.id === id));
 let currentFavFilter = 'all';
-let currentUser = JSON.parse(localStorage.getItem('mentorUser')) || null;
+let currentUser = readStorage('mentorUser', null);
+let savedReviews = readStorage('mentorReviews', []);
+let consultations = readStorage('mentorConsultations', []);
 let selectedReviewRating = 5;
+
+function readStorage(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        if (value === null) return fallback;
+        if (Array.isArray(fallback) && !Array.isArray(value)) return fallback;
+        return value;
+    } catch {
+        return fallback;
+    }
+}
+
+function saveStorage(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+        alert('Не удалось сохранить данные в браузере.');
+    }
+}
+
+function escapeText(value) {
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function addStoredReview(spec, review) {
+    if (spec.ratingTotal === undefined) spec.ratingTotal = Number(spec.rating) * spec.reviewsCount;
+    spec.ratingTotal += review.rating;
+    spec.reviewsCount += 1;
+    spec.rating = (spec.ratingTotal / spec.reviewsCount).toFixed(1);
+    spec.reviews.unshift(review);
+}
+
+function refreshExperts() {
+    const prof = professionsData[currentProfIndex];
+    renderFilteredExperts(prof.id, prof.title);
+}
+
+function resetExpertFilters() {
+    document.getElementById('expertSearch').value = '';
+    document.getElementById('expertCategory').value = 'current';
+    document.getElementById('expertSort').value = 'default';
+    refreshExperts();
+}
+
+function localToday() {
+    const now = new Date();
+    return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+}
+
+function saveConsultation(event, specId) {
+    event.preventDefault();
+    const date = document.getElementById('consultationDate').value;
+    const time = document.getElementById('consultationTime').value;
+    const message = document.getElementById('consultationMessage');
+    if (!date || !time || new Date(date + 'T' + time) <= new Date()) {
+        message.innerText = 'Выберите дату и время в будущем.';
+        return;
+    }
+    if (consultations.some(item => item.specId === specId && item.date === date && item.time === time)) {
+        message.innerText = 'Эта консультация уже есть в вашем плане.';
+        return;
+    }
+    consultations.push({ id: Date.now(), specId, date, time });
+    saveStorage('mentorConsultations', consultations);
+    renderConsultations();
+    message.innerText = 'Дата добавлена в личный план. Запрос специалисту не отправлен.';
+    event.target.reset();
+}
+
+function removeConsultation(id) {
+    consultations = consultations.filter(item => item.id !== id);
+    saveStorage('mentorConsultations', consultations);
+    renderConsultations();
+}
+
+function renderConsultations() {
+    const list = document.getElementById('consultationList');
+    list.innerHTML = '';
+    if (consultations.length === 0) {
+        list.innerHTML = '<p class="text-sm bg-white border border-amber-200 rounded-xl p-4 col-span-full">Пока нет запланированных консультаций.</p>';
+        return;
+    }
+    const sorted = [...consultations].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    sorted.forEach(item => {
+        const spec = allSpecialists.find(s => s.id === item.specId);
+        if (!spec) return;
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-amber-200 rounded-2xl p-5';
+        const title = document.createElement('h3');
+        title.className = 'font-bold mb-2';
+        title.textContent = spec.name;
+        const date = document.createElement('p');
+        date.className = 'text-sm text-amber-800 mb-4';
+        date.textContent = item.date.split('-').reverse().join('.') + ' в ' + item.time;
+        const button = document.createElement('button');
+        button.className = 'text-sm font-bold text-rose-600 hover:text-rose-800';
+        button.textContent = 'Удалить из плана';
+        button.onclick = () => removeConsultation(item.id);
+        card.append(title, date, button);
+        list.appendChild(card);
+    });
+}
 
 function updateUserUI() {
     const badge = document.getElementById('userAccountBadge');
@@ -47,6 +152,7 @@ function selectProfession(index, skipAnimation = false) {
     if (!skipAnimation && (isTransitioning || index === currentProfIndex)) return;
 
     currentProfIndex = index;
+    document.getElementById('expertCategory').value = 'current';
     const prof = professionsData[index];
 
     const buttons = document.querySelectorAll('.prof-btn');
@@ -118,12 +224,26 @@ function selectProfession(index, skipAnimation = false) {
 }
 
 function renderFilteredExperts(catId, catTitle) {
-    document.getElementById('currentCategoryHeading').innerText = `Специалисты: ${catTitle}`;
-    const filtered = allSpecialists.filter(s => s.categoryId === catId);
-    document.getElementById('expertsCountText').innerText = `Доступно проверенных профи: ${filtered.length}`;
+    const search = document.getElementById('expertSearch').value.trim().toLowerCase();
+    const showAll = document.getElementById('expertCategory').value === 'all';
+    const sort = document.getElementById('expertSort').value;
+    document.getElementById('currentCategoryHeading').innerText = showAll ? 'Все специалисты' : 'Специалисты: ' + catTitle;
+    let filtered = allSpecialists.filter(s => showAll || s.categoryId === catId);
+    filtered = filtered.filter(s => {
+        const profession = professionsData.find(p => p.id === s.categoryId);
+        return (s.name + ' ' + s.bio + ' ' + profession.title).toLowerCase().includes(search);
+    });
+    if (sort === 'rating') filtered.sort((a, b) => Number(b.rating) - Number(a.rating));
+    if (sort === 'experience') filtered.sort((a, b) => parseInt(b.experience) - parseInt(a.experience));
+    if (sort === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    document.getElementById('expertsCountText').innerText = 'Найдено специалистов: ' + filtered.length;
     
     const grid = document.getElementById('expertsGrid');
     grid.innerHTML = '';
+    if (filtered.length === 0) {
+        grid.innerHTML = '<p class="col-span-full p-8 bg-white border border-amber-200 rounded-2xl text-center">Ничего не найдено. Измените поиск или сбросьте фильтры.</p>';
+        return;
+    }
 
     filtered.forEach(spec => {
         const isFav = favoriteSpecIds.includes(spec.id);
@@ -138,7 +258,7 @@ function renderFilteredExperts(catId, catTitle) {
                     <img src="${spec.avatar}" alt="${spec.name}" class="w-16 h-16 rounded-2xl object-cover border-2 border-amber-300">
                     <div>
                         <h4 class="font-bold text-warmDark-900 text-base leading-snug">${spec.name}</h4>
-                        <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full inline-block mt-1">${catTitle}</span>
+                        <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full inline-block mt-1">${professionsData.find(p => p.id === spec.categoryId).title}</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-4 text-xs text-amber-900/80 mb-4 bg-amber-50 p-2.5 rounded-xl">
@@ -178,13 +298,24 @@ function openModal(id) {
             </div>
         </div>
         <div class="bg-amber-100/70 p-4 rounded-2xl mb-6">
-            <p class="text-xs text-amber-900 font-semibold mb-1">Связаться с менеджером:</p>
+            <p class="text-xs text-amber-900 font-semibold mb-1">Демонстрационные контакты менеджера:</p>
             <p class="font-extrabold text-warmDark-900 text-base mb-3">${MANAGER_PHONE}</p>
             <div class="flex gap-2">
-                <button onclick="alert('Переход в WhatsApp менеджера для записи к специалисту: ${spec.name}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-colors"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
-                <button onclick="alert('Переход в Telegram менеджера для записи к специалисту: ${spec.name}')" class="bg-sky-500 hover:bg-sky-600 text-white text-xs px-4 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-colors"><i class="fa-brands fa-telegram"></i> Telegram</button>
+                <button onclick="alert('Демонстрация: отправка сообщений в WhatsApp пока не подключена.')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-colors"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+                <button onclick="alert('Демонстрация: отправка сообщений в Telegram пока не подключена.')" class="bg-sky-500 hover:bg-sky-600 text-white text-xs px-4 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-colors"><i class="fa-brands fa-telegram"></i> Telegram</button>
             </div>
         </div>
+        <form onsubmit="saveConsultation(event, ${spec.id})" class="bg-white border border-amber-200 p-4 rounded-2xl mb-6">
+            <h4 class="font-bold text-sm mb-2">Добавить в план консультаций</h4>
+            <p class="text-xs text-amber-800 mb-3">Только личный план, без подтверждения специалистом.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+                <div><label for="consultationDate" class="block text-xs font-bold mb-1">Дата</label><input id="consultationDate" type="date" min="${localToday()}" required class="w-full border border-amber-300 rounded-xl p-2 text-sm"></div>
+                <div><label for="consultationTime" class="block text-xs font-bold mb-1">Время</label><input id="consultationTime" type="time" required class="w-full border border-amber-300 rounded-xl p-2 text-sm"></div>
+            </div>
+            <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl p-2.5 text-xs">Добавить в план</button>
+            <p id="consultationMessage" class="text-xs text-amber-900 mt-2" role="status"></p>
+            <button type="button" onclick="closeModal(); document.getElementById('consultations').scrollIntoView({behavior: 'smooth'});" class="text-xs font-bold text-amber-800 mt-2 underline">Посмотреть мой план</button>
+        </form>
         <div class="mb-6">
             <h4 class="font-bold text-sm text-warmDark-900 mb-2">О специалисте</h4>
             <p class="text-xs text-warmDark-800 leading-relaxed">${spec.bio}</p>
@@ -197,7 +328,7 @@ function openModal(id) {
                     <span>Оставить отзыв</span>
                 </button>
             </div>
-            ${spec.reviews.map(r => `<div class="bg-white p-3.5 rounded-xl border border-amber-200 text-xs mb-2"><div class="flex justify-between font-bold mb-1"><span>${r.name}</span><span class="text-amber-500">${'★'.repeat(r.rating || 5)}</span></div><p class="text-warmDark-800">${r.text}</p></div>`).join('')}
+            ${spec.reviews.map(r => `<div class="bg-white p-3.5 rounded-xl border border-amber-200 text-xs mb-2"><div class="flex justify-between font-bold mb-1"><span>${escapeText(r.name)}</span><span class="text-amber-500">${'★'.repeat(r.rating || 5)}</span></div><p class="text-warmDark-800">${escapeText(r.text)}</p></div>`).join('')}
         </div>
     `;
     document.getElementById('expertModal').classList.remove('hidden');
@@ -223,11 +354,10 @@ function closeAuthModal() {
 function handleAuthSubmit(event) {
     event.preventDefault();
     const name = document.getElementById('authNameInput').value.trim();
-    const contact = document.getElementById('authContactInput').value.trim();
-    if (!name || !contact) return;
+    if (!name) return;
 
-    currentUser = { name, contact };
-    localStorage.setItem('mentorUser', JSON.stringify(currentUser));
+    currentUser = { name };
+    saveStorage('mentorUser', currentUser);
     updateUserUI();
     closeAuthModal();
     openReviewModal();
@@ -272,12 +402,10 @@ function handleReviewSubmit(event) {
 
     const spec = allSpecialists.find(s => s.id === currentModalSpecId);
     if (spec) {
-        spec.reviews.unshift({
-            name: currentUser.name,
-            rating: selectedReviewRating,
-            text: text
-        });
-        spec.reviewsCount += 1;
+        const review = { specId: spec.id, name: currentUser.name, rating: selectedReviewRating, text: text };
+        savedReviews.push(review);
+        saveStorage('mentorReviews', savedReviews);
+        addStoredReview(spec, review);
 
         const prof = professionsData[currentProfIndex];
         renderFilteredExperts(prof.id, prof.title);
@@ -304,6 +432,7 @@ function toggleFavorite(id) {
     } else {
         favoriteSpecIds.push(id);
     }
+    saveStorage('mentorFavorites', favoriteSpecIds);
     updateFavBadges();
     const prof = professionsData[currentProfIndex];
     renderFilteredExperts(prof.id, prof.title);
@@ -396,7 +525,35 @@ function renderFavoritesList() {
     });
 }
 
-window.onload = function() {
+document.addEventListener('DOMContentLoaded', function() {
+    savedReviews.forEach(review => {
+        const spec = allSpecialists.find(s => s.id === review.specId);
+        if (spec && Number.isInteger(review.rating) && review.rating >= 1 && review.rating <= 5) {
+            addStoredReview(spec, review);
+        }
+    });
+    if (currentUser && typeof currentUser.name !== 'string') currentUser = null;
+    if (currentUser && currentUser.contact) {
+        currentUser = { name: currentUser.name };
+        saveStorage('mentorUser', currentUser);
+    }
     updateUserUI();
+    updateFavBadges();
+    renderConsultations();
     selectProfession(0, true);
-};
+});
+
+document.addEventListener('keydown', function(event) {
+    if (event.key !== 'Escape') return;
+    const modals = ['reviewModal', 'authModal', 'expertModal', 'favoritesModal'];
+    for (const id of modals) {
+        const modal = document.getElementById(id);
+        if (!modal.classList.contains('hidden')) {
+            if (id === 'reviewModal') closeReviewModal();
+            if (id === 'authModal') closeAuthModal();
+            if (id === 'expertModal') closeModal();
+            if (id === 'favoritesModal') closeFavoritesModal();
+            break;
+        }
+    }
+});

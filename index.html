@@ -33,7 +33,7 @@
 <body class="bg-warmDark-900 text-cream-50 font-sans antialiased selection:bg-amber-500 selection:text-warmDark-900">
     <!-- HEADER -->
     <header class="sticky top-0 z-50 w-full glass-warm-light text-warmDark-900 border-b border-amber-200/60">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-20 py-3 flex flex-wrap items-center justify-between gap-2">
             <a href="#" class="flex items-center gap-3 group">
                 <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center text-warmDark-900 shadow-md group-hover:scale-105 transition-transform duration-300">
                     <i class="fa-solid fa-sun text-2xl text-amber-900"></i>
@@ -43,10 +43,11 @@
                     <span class="text-xs text-amber-700 font-semibold tracking-wide">пространство заботы</span>
                 </div>
             </a>
-            <nav class="hidden md:flex items-center gap-8 text-sm font-bold text-warmDark-800">
+            <nav class="hidden xl:flex items-center gap-6 text-sm font-bold text-warmDark-800">
                 <a href="#hero" class="hover:text-amber-600 transition-colors">Главная</a>
                 <a href="#showcase" class="hover:text-amber-600 transition-colors">Профессии</a>
                 <a href="#expertsList" class="hover:text-amber-600 transition-colors">Специалисты</a>
+                <a href="#consultations" class="hover:text-amber-600 transition-colors">Мой план</a>
                 <a href="#about-platform" class="hover:text-amber-600 transition-colors">О нас</a>
                 <a href="#faq-section" class="hover:text-amber-600 transition-colors">Частые вопросы</a>
             </nav>
@@ -55,16 +56,16 @@
                 <!-- ИНДИКАТОР АККАУНТА -->
                 <div id="userAccountBadge" class="hidden items-center gap-2 bg-amber-100 border border-amber-300 text-warmDark-900 px-3 py-2 rounded-xl text-xs font-bold">
                     <i class="fa-solid fa-user-check text-amber-600"></i>
-                    <span id="userAccountName">Гость</span>
+                    <span id="userAccountName" class="max-w-[90px] truncate">Гость</span>
                     <button onclick="logoutUser()" class="text-amber-700 hover:text-rose-600 ml-1" title="Выйти из аккаунта">
                         <i class="fa-solid fa-right-from-bracket"></i>
                     </button>
                 </div>
 
                 <!-- КНОПКА ИЗБРАННЫЕ -->
-                <button onclick="openFavoritesModal()" class="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition-all text-sm flex items-center gap-2 group">
+                <button onclick="openFavoritesModal()" aria-label="Избранные специалисты" class="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition-all text-sm flex items-center gap-2 group">
                     <i class="fa-solid fa-heart text-pink-200 group-hover:scale-110 transition-transform"></i>
-                    <span>Избранное</span>
+                    <span class="hidden sm:inline">Избранное</span>
                     <span id="favHeaderBadge" class="bg-white/30 text-white text-xs font-black px-2 py-0.5 rounded-full min-w-[20px] text-center">0</span>
                 </button>
             </div>
@@ -77,6 +78,7 @@
             <span class="inline-block px-4 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold uppercase tracking-widest mb-4">
                 Социальный проект фонда «Мама Про»
             </span>
+            <p class="text-xs font-bold text-amber-800 mb-3">Учебный прототип · данные каталога демонстрационные</p>
             <h1 class="text-4xl md:text-6xl font-extrabold mb-6">Добро пожаловать в <span class="text-amber-600">Mentor</span></h1>
             <p class="text-lg md:text-xl text-warmDark-800 mb-8 leading-relaxed max-w-3xl mx-auto">
                 Мы знаем, скольких сил, любви и терпения требует каждый день. Вы делаете огромное дело, и здесь вы больше не одни.<br><br>
@@ -168,9 +170,41 @@
                     <span class="text-xs font-bold text-amber-700 uppercase tracking-widest">Каталог</span>
                     <h2 id="currentCategoryHeading" class="text-2xl sm:text-3xl font-extrabold text-warmDark-900">Специалисты: Логопед-дефектолог</h2>
                 </div>
-                <p class="text-xs text-amber-800 font-semibold mt-2 sm:mt-0" id="expertsCountText">Доступно проверенных профи: 2</p>
+                <p class="text-xs text-amber-800 font-semibold mt-2 sm:mt-0" id="expertsCountText" aria-live="polite">Найдено специалистов: 2</p>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-white border border-amber-200 rounded-2xl p-4 mb-6">
+                <div>
+                    <label for="expertSearch" class="block text-xs font-bold mb-1">Поиск</label>
+                    <input id="expertSearch" type="search" placeholder="Имя или направление" oninput="refreshExperts()" class="w-full border border-amber-300 rounded-xl p-2.5 text-sm">
+                </div>
+                <div>
+                    <label for="expertCategory" class="block text-xs font-bold mb-1">Категория</label>
+                    <select id="expertCategory" onchange="refreshExperts()" class="w-full bg-white border border-amber-300 rounded-xl p-2.5 text-sm">
+                        <option value="current">Выбранная профессия</option>
+                        <option value="all">Все специальности</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="expertSort" class="block text-xs font-bold mb-1">Сортировка</label>
+                    <select id="expertSort" onchange="refreshExperts()" class="w-full bg-white border border-amber-300 rounded-xl p-2.5 text-sm">
+                        <option value="default">По умолчанию</option>
+                        <option value="rating">По рейтингу</option>
+                        <option value="experience">По стажу</option>
+                        <option value="name">По имени</option>
+                    </select>
+                </div>
+                <button type="button" onclick="resetExpertFilters()" class="self-end bg-cream-200 hover:bg-amber-200 border border-amber-200 rounded-xl p-2.5 text-sm font-bold">Сбросить фильтры</button>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 mb-4 text-xs text-amber-800"><p>Демонстрационные профили, оценки и контакты.</p><a href="#consultations" class="font-bold underline">Мой план консультаций</a></div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="expertsGrid"></div>
+        </div>
+    </section>
+
+    <section id="consultations" class="py-12 bg-cream-100 text-warmDark-900 border-t border-amber-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl font-extrabold mb-2">Мой план консультаций</h2>
+            <p class="text-sm text-amber-800 mb-5">Выберите дату и время в профиле специалиста. План хранится только в вашем браузере и не является записью на приём.</p>
+            <div id="consultationList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-live="polite"></div>
         </div>
     </section>
 
@@ -196,7 +230,7 @@
                 </div>
                 <div class="bg-white p-8 rounded-3xl border border-amber-200 shadow-md">
                     <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl font-extrabold mb-6">3</div>
-                    <h3 class="text-xl font-bold mb-3">Сохранение в Избранное</h3>
+                    <h3 class="text-xl font-bold mb-3">Сохранение в избранное</h3>
                     <p class="text-sm text-warmDark-800 leading-relaxed">Сохраняйте понравившихся экспертов нажатием на сердечко и сравнивайте их кандидатуры в удобном списочном окне.</p>
                 </div>
             </div>
@@ -235,7 +269,7 @@
                 <span class="text-base font-extrabold text-amber-400 block mb-1">Mentor — Пространство заботы</span>
                 <p class="text-cream-300/70">Социальный проект разработан в рамках программы хакатона «Mama Pro» & Chevron</p>
             </div>
-            <p class="text-cream-300/50">© 2026 Mentor. Все права защищены.</p>
+            <p class="text-cream-300/50">© 2026 Mentor. Учебный прототип.</p>
         </div>
     </footer>
 
@@ -267,26 +301,18 @@
                     <i class="fa-solid fa-user-lock"></i>
                 </div>
                 <div>
-                    <h3 class="text-lg font-extrabold text-warmDark-900">Регистрация аккаунта</h3>
-                    <p class="text-xs text-amber-800">Чтобы оставить отзыв, войдите или создайте профиль</p>
+                    <h3 class="text-lg font-extrabold text-warmDark-900">Локальный профиль</h3>
+                    <p class="text-xs text-amber-800">Введите имя для отзыва. Это демо-профиль без регистрации на сервере.</p>
                 </div>
             </div>
 
             <form onsubmit="handleAuthSubmit(event)" class="space-y-4 mt-5">
                 <div>
                     <label class="block text-xs font-bold text-warmDark-800 mb-1">Ваше имя</label>
-                    <input type="text" id="authNameInput" required placeholder="Например: Айгерим К." class="w-full px-4 py-2.5 rounded-xl bg-white border border-amber-300 text-xs text-warmDark-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-warmDark-800 mb-1">Email или телефон</label>
-                    <input type="text" id="authContactInput" required placeholder="+7 (700) 000-00-00 или email" class="w-full px-4 py-2.5 rounded-xl bg-white border border-amber-300 text-xs text-warmDark-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-warmDark-800 mb-1">Пароль</label>
-                    <input type="password" id="authPasswordInput" required placeholder="Минимум 4 символа" minlength="4" class="w-full px-4 py-2.5 rounded-xl bg-white border border-amber-300 text-xs text-warmDark-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <input type="text" id="authNameInput" required maxlength="60" placeholder="Например: Айгерим К." class="w-full px-4 py-2.5 rounded-xl bg-white border border-amber-300 text-xs text-warmDark-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
                 <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-xs transition-colors shadow-md">
-                    Зарегистрироваться и продолжить
+                    Сохранить имя и продолжить
                 </button>
             </form>
         </div>
@@ -322,10 +348,11 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-warmDark-800 mb-1">Ваш отзыв</label>
-                    <textarea id="reviewTextInput" rows="4" required placeholder="Поделитесь впечатлениями о занятиях со специалистом..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-amber-300 text-xs text-warmDark-900 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                    <p class="text-xs text-amber-800 mb-2">Отзыв сохраняется только в вашем браузере. Не указывайте личные или медицинские данные.</p>
+                    <textarea id="reviewTextInput" rows="4" required maxlength="500" placeholder="Поделитесь впечатлениями о занятиях со специалистом..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-amber-300 text-xs text-warmDark-900 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
                 </div>
                 <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-xs transition-colors shadow-md">
-                    Опубликовать отзыв
+                    Сохранить отзыв
                 </button>
             </form>
         </div>
