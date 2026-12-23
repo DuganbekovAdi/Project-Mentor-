@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor — Интерактивный каталог профессий</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Yantramanav:wght@500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header>
+        <div class="container header-row">
+            <a href="#" class="row logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-sun"></i>
+                </div>
+                <div>
+                    <span class="logo-name">Mentor</span>
+                    <span class="logo-caption">пространство заботы</span>
+                </div>
+            </a>
+            <nav>
+                <a href="#hero">Главная</a>
+                <a href="#showcase">Профессии</a>
+                <a href="#expertsList">Специалисты</a>
+                <a href="#consultations">Мой план</a>
+                <a href="#about-platform">О нас</a>
+                <a href="#faq-section">Частые вопросы</a>
+            </nav>
+
+            <div class="row">
+                <div id="userAccountBadge" class="account hidden">
+                    <i class="fa-solid fa-user-check amber"></i>
+                    <span id="userAccountName" class="account-name">Гость</span>
+                    <button onclick="logoutUser()" class="logout" title="Выйти из аккаунта">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+
+                <button onclick="openFavoritesModal()" aria-label="Избранные специалисты" class="fav-button">
+                    <i class="fa-solid fa-heart"></i>
+                    <span class="fav-label">Избранное</span>
+                    <span id="favHeaderBadge" class="fav-count">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Главная -->
+    <section id="hero">
+        <div class="hero-box">
+            <span class="hero-badge">
+                Социальный проект фонда «Мама Про»
+            </span>
+            <p class="demo">Учебный прототип · данные каталога демонстрационные</p>
+            <h1>Добро пожаловать в <span class="amber">Mentor</span></h1>
+            <p class="intro">
+                Мы знаем, скольких сил, любви и терпения требует каждый день. Вы делаете огромное дело, и здесь вы больше не одни.<br><br>
+                Mentor — это пространство, где собраны проверенные логопеды, дефектологи и педагоги, которым можно доверить самое ценное.
+            </p>
+            <p class="quote">
+                "Верьте в себя и своего ребёнка. А когда становится тяжело — помните, что мы верим в вас. Каждый, даже самый маленький шаг вперед — это уже большая и важная победа."
+            </p>
+            <div class="hero-buttons">
+                <a href="#showcase" class="hero-btn">Найти специалиста</a>
+                <a href="#about-platform" class="hero-btn secondary">Узнать больше о проекте</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Статистика -->
+    <section class="stats">
+        <div class="container stats-grid">
+            <div class="stat">
+                <div class="stat-number">100+</div>
+                <div class="stat-label">Проверенных профи</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Семей получили помощь</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Безопасный контакт</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Доступ к методикам</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Выбор профессии -->
+    <section id="showcase">
+        <div id="showcaseBg" class="bg-layer-anim showcase-bg" style="background-image: url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="shade"></div>
+
+        <div class="showcase-grid">
+            <div class="side perspective-stage">
+                <div id="leftProfCard" class="side-card-anim prof-card">
+                    <div class="prof-label">
+                        <i class="fa-solid fa-sparkles amber-light"></i><span>Направление работы</span>
+                    </div>
+                    <h2 id="profTitle">Логопед-дефектолог</h2>
+                    <p id="profDesc">Помогает запустить речь, скорректировать звукопроизношение и развить словарный запас ребенка в мягкой игровой форме.</p>
+                    <button onclick="scrollToExperts()" class="show-experts">
+                        <span>СМОТРЕТЬ ВСЕХ СПЕЦИАЛИСТОВ</span><i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="picture perspective-stage">
+                <div class="glow"></div>
+                <img id="profCharacter" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80" alt="Специалист" class="char-card-anim">
+            </div>
+            <div class="side perspective-stage">
+                <div id="rightFactCard" class="side-card-anim prof-card fact-card">
+                    <div class="row fact-heading">
+                        <div class="fact-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                        <h3>Полезный факт / Совет</h3>
+                    </div>
+                    <p id="profFact">«Раннее обращение к логопеду в возрасте до 4 лет ускоряет процесс формирования чистой речи почти в два раза. Игровой формат помогает ребенку осваивать звуки без стресса.»</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="prof-buttons">
+            <button onclick="selectProfession(0)" class="prof-btn active-ring" title="Логопед-дефектолог"><i class="fa-solid fa-comment-dots"></i></button>
+            <button onclick="selectProfession(1)" class="prof-btn" title="АВА-терапист"><i class="fa-solid fa-puzzle-piece"></i></button>
+            <button onclick="selectProfession(2)" class="prof-btn" title="Нейропсихолог"><i class="fa-solid fa-brain"></i></button>
+            <button onclick="selectProfession(3)" class="prof-btn" title="Специальный педагог"><i class="fa-solid fa-book-open"></i></button>
+        </div>
+    </section>
+
+    <!-- Каталог специалистов -->
+    <section id="expertsList">
+        <div class="container">
+            <div class="catalog-heading">
+                <div>
+                    <span class="section-label">Каталог</span>
+                    <h2 id="currentCategoryHeading">Специалисты: Логопед-дефектолог</h2>
+                </div>
+                <p id="expertsCountText" aria-live="polite">Найдено специалистов: 2</p>
+            </div>
+            <div class="filters">
+                <div>
+                    <label for="expertSearch">Поиск</label>
+                    <input id="expertSearch" type="search" placeholder="Имя или направление" oninput="refreshExperts()" class="field">
+                </div>
+                <div>
+                    <label for="expertCategory">Категория</label>
+                    <select id="expertCategory" onchange="refreshExperts()" class="field">
+                        <option value="current">Выбранная профессия</option>
+                        <option value="all">Все специальности</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="expertSort">Сортировка</label>
+                    <select id="expertSort" onchange="refreshExperts()" class="field">
+                        <option value="default">По умолчанию</option>
+                        <option value="rating">По рейтингу</option>
+                        <option value="experience">По стажу</option>
+                        <option value="name">По имени</option>
+                    </select>
+                </div>
+                <button type="button" onclick="resetExpertFilters()" class="reset">Сбросить фильтры</button>
+            </div>
+            <div class="catalog-note"><p>Демонстрационные профили, оценки и контакты.</p><a href="#consultations">Мой план консультаций</a></div>
+            <div class="expert-grid" id="expertsGrid"></div>
+        </div>
+    </section>
+
+    <!-- План консультаций -->
+    <section id="consultations">
+        <div class="container">
+            <h2>Мой план консультаций</h2>
+            <p class="plan-note">Выберите дату и время в профиле специалиста. План хранится только в вашем браузере и не является записью на приём.</p>
+            <div id="consultationList" class="plan-grid" aria-live="polite"></div>
+        </div>
+    </section>
+
+    <!-- О проекте -->
+    <section id="about-platform">
+        <div class="container">
+            <div class="about-heading">
+                <span class="section-label">О проекте</span>
+                <h2>Как работает платформа Mentor?</h2>
+                <p class="about-desc">Мы объединяем опыт ведущих специалистов и родительское сообщество для всесторонней поддержки детей с особенностями развития.</p>
+            </div>
+
+            <div class="steps">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Подбор специалиста</h3>
+                    <p class="desc">Изучите карточки направлений и специалистов, прочитайте отзывы родителей и выберите подходящий профиль.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Связь через менеджера</h3>
+                    <p class="desc">Связывайтесь с менеджером платформы через удобный мессенджер (WhatsApp / Telegram) для безопасной записи.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Сохранение в избранное</h3>
+                    <p class="desc">Сохраняйте понравившихся экспертов нажатием на сердечко и сравнивайте их кандидатуры в удобном списочном окне.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Частые вопросы -->
+    <section id="faq-section">
+        <div class="faq-container">
+            <div class="faq-heading">
+                <span class="section-label">Ответы на вопросы</span>
+                <h2>Часто задаваемые вопросы родителей</h2>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-card">
+                    <h4><i class="fa-solid fa-circle-question"></i>Как проверяется квалификация специалистов?</h4>
+                    <p class="desc">Все менторы проходят многоэтапную проверку дипломов, подтверждение стажа и собеседование с методическим советом фонда «Мама Про».</p>
+                </div>
+                <div class="faq-card">
+                    <h4><i class="fa-solid fa-circle-question"></i>Бесплатны ли консультации?</h4>
+                    <p class="desc">Первичный подбор специалистов и базовые консультационные маршруты предоставляются семьям полностью бесплатно.</p>
+                </div>
+                <div class="faq-card">
+                    <h4><i class="fa-solid fa-circle-question"></i>Как работает кнопка «Избранные»?</h4>
+                    <p class="desc">Нажмите на иконку сердечка в профиле специалиста. Кандидат сохранится в вашем личном списке, где его можно отфильтровать по специальности в любой момент.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-row">
+            <div>
+                <span class="footer-name">Mentor — Пространство заботы</span>
+                <p class="footer-text">Социальный проект разработан в рамках программы хакатона «Mama Pro» & Chevron</p>
+            </div>
+            <p class="footer-copy">© 2026 Mentor. Учебный прототип.</p>
+        </div>
+    </footer>
+
+    <!-- Профиль специалиста -->
+    <div id="expertModal" class="modal hidden">
+        <div class="modal-box profile-box">
+            <div class="profile-actions">
+                <button id="modalFavBtn" onclick="toggleModalFavorite()" class="modal-heart" title="Добавить в избранное">
+                    <i id="modalFavIcon" class="fa-regular fa-heart"></i>
+                </button>
+                <button onclick="closeModal()" class="close-btn" title="Закрыть">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modalContent">
+                <div class="profile-head">
+                    <img id="profileImage" alt="">
+                    <div>
+                        <h3 id="profileName"></h3>
+                        <p id="profileExperience"></p>
+                        <p id="profileRating"></p>
+                    </div>
+                </div>
+                <div class="contacts">
+                    <p>Демонстрационные контакты менеджера:</p>
+                    <strong>+7 (777) 000-11-22</strong>
+                    <div class="messengers">
+                        <button onclick="alert('Демонстрация: отправка сообщений в WhatsApp пока не подключена.')" class="whatsapp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+                        <button onclick="alert('Демонстрация: отправка сообщений в Telegram пока не подключена.')" class="telegram"><i class="fa-brands fa-telegram"></i> Telegram</button>
+                    </div>
+                </div>
+                <form id="planForm" onsubmit="saveConsultation(event)" class="plan-form">
+                    <h4>Добавить в план консультаций</h4>
+                    <p>Только личный план, без подтверждения специалистом.</p>
+                    <div class="plan-fields">
+                        <div><label for="consultationDate">Дата</label><input id="consultationDate" type="date" required class="field"></div>
+                        <div><label for="consultationTime">Время</label><input id="consultationTime" type="time" required class="field"></div>
+                    </div>
+                    <button type="submit" class="plan-btn">Добавить в план</button>
+                    <p id="consultationMessage" role="status"></p>
+                    <button type="button" onclick="closeModal(); document.getElementById('consultations').scrollIntoView({behavior: 'smooth'});" class="plan-link">Посмотреть мой план</button>
+                </form>
+                <div class="profile-about">
+                    <h4>О специалисте</h4>
+                    <p id="profileBio"></p>
+                </div>
+                <div>
+                    <div class="reviews-heading">
+                        <h4>Отзывы родителей</h4>
+                        <button onclick="handleLeaveReviewClick()" class="review-btn"><i class="fa-solid fa-pen"></i> <span>Оставить отзыв</span></button>
+                    </div>
+                    <div id="profileReviews"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вход -->
+    <div id="authModal" class="modal modal-top hidden">
+        <div class="modal-box small-box">
+            <button onclick="closeAuthModal()" class="close-btn corner">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="row modal-heading">
+                <div class="modal-icon">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+                <div>
+                    <h3 class="modal-title">Локальный профиль</h3>
+                    <p class="small-note">Введите имя для отзыва. Это демо-профиль без регистрации на сервере.</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleAuthSubmit(event)" class="modal-form auth-form">
+                <div>
+                    <label>Ваше имя</label>
+                    <input type="text" id="authNameInput" required maxlength="60" placeholder="Например: Айгерим К." class="modal-field">
+                </div>
+                <button type="submit" class="submit-btn">
+                    Сохранить имя и продолжить
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Отзыв -->
+    <div id="reviewModal" class="modal modal-top hidden">
+        <div class="modal-box small-box">
+            <button onclick="closeReviewModal()" class="close-btn corner">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="row modal-heading">
+                <div class="modal-icon">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <h3 class="modal-title">Оставить отзыв</h3>
+                    <p class="small-note" id="reviewAuthorSubtext">От имени пользователя</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleReviewSubmit(event)" class="modal-form">
+                <div>
+                    <label class="star-label">Оценка специалиста</label>
+                    <div class="stars" id="starRatingSelector">
+                        <button type="button" onclick="setReviewRating(1)" class="star-btn"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" onclick="setReviewRating(2)" class="star-btn"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" onclick="setReviewRating(3)" class="star-btn"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" onclick="setReviewRating(4)" class="star-btn"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" onclick="setReviewRating(5)" class="star-btn"><i class="fa-solid fa-star"></i></button>
+                    </div>
+                </div>
+                <div>
+                    <label>Ваш отзыв</label>
+                    <p class="small-note note-gap">Отзыв сохраняется только в вашем браузере. Не указывайте личные или медицинские данные.</p>
+                    <textarea id="reviewTextInput" rows="4" required maxlength="500" placeholder="Поделитесь впечатлениями о занятиях со специалистом..." class="modal-field"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">
+                    Сохранить отзыв
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Избранное -->
+    <div id="favoritesModal" class="modal hidden">
+        <div class="modal-box favorites-box">
+            <div class="favorites-heading">
+                <div class="row">
+                    <div class="fav-icon">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <div>
+                        <h3 class="favorites-title">Избранные специалисты</h3>
+                        <p class="small-note bold">Ваша личная подборка сохранённых врачей</p>
+                    </div>
+                </div>
+                <button onclick="closeFavoritesModal()" class="close-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="fav-filter">
+                <label>Фильтр по специальности:</label>
+                <div class="fav-buttons" id="favFilterButtons">
+                    <button onclick="filterFavorites('all')" id="favBtn-all" class="fav-filter-btn active">Все специальности</button>
+                    <button onclick="filterFavorites('logoped')" id="favBtn-logoped" class="fav-filter-btn">Логопед-дефектолог</button>
+                    <button onclick="filterFavorites('aba')" id="favBtn-aba" class="fav-filter-btn">АВА-терапист</button>
+                    <button onclick="filterFavorites('neuro')" id="favBtn-neuro" class="fav-filter-btn">Нейропсихолог</button>
+                    <button onclick="filterFavorites('pedagog')" id="favBtn-pedagog" class="fav-filter-btn">Спец. педагог</button>
+                </div>
+            </div>
+
+            <div id="favoritesListGrid" class="favorites-grid"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
